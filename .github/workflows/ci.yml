@@ -1,0 +1,49 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    name: Portable core (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt
+      - name: Formatting
+        run: cargo +stable fmt --all -- --check
+      - name: Core tests
+        run: cargo +stable test --locked --lib
+
+  windows:
+    name: Windows x64 MSVC
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable Rust for MSVC
+        run: rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal --component rustfmt
+      - name: Check all targets
+        run: cargo +stable-x86_64-pc-windows-msvc check --locked --all-targets --target x86_64-pc-windows-msvc
+      - name: Tests
+        run: cargo +stable-x86_64-pc-windows-msvc test --locked --all-targets --target x86_64-pc-windows-msvc
+      - name: Build optimized executable for validation
+        run: cargo +stable-x86_64-pc-windows-msvc build --locked --release --target x86_64-pc-windows-msvc
+      # Intentionally source-only: no uploaded binary artifacts or automatic publishing.
