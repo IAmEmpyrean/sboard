@@ -86,7 +86,6 @@ Settings are stored in `%LOCALAPPDATA%\SBoard\session.json`. Default media is ke
 - [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md)
 - [Technical references](docs/REFERENCES.md)
 - [Changelog](CHANGELOG.md) and [Release process / future installer](docs/RELEASING.md)
-- [Publish this repository](docs/PUBLISHING.md)
 
 GitHub Actions tests the portable Rust core on Linux and checks, tests and compiles a Windows x64 release on Windows. CI does not upload binaries or publish releases. Live device behavior, global hotkeys and drag/drop need manual Windows testing; hosted CI cannot prove hardware compatibility.
 
